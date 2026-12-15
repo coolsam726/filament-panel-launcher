@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - src
+    level: 5
+    tmpDir: build/phpstan
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        -
+            identifier: new.static
+            path: src/PanelLauncherOptions.php
+        -
+            identifier: varTag.nativeType
+            path: src/Mixins/PanelMixin.php
+        # Filament / Laravel view names are plain strings in package code.
+        -
+            message: '#expects view-string#'

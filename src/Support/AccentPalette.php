@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\PanelLauncher\Support;
 
+use BackedEnum;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use UnitEnum;
@@ -55,8 +56,10 @@ final class AccentPalette
 
     public function normalize(mixed $color): string
     {
-        if ($color instanceof UnitEnum) {
-            $color = $color->value ?? $color->name;
+        if ($color instanceof BackedEnum) {
+            $color = $color->value;
+        } elseif ($color instanceof UnitEnum) {
+            $color = $color->name;
         }
 
         if (is_string($color)) {
@@ -67,7 +70,7 @@ final class AccentPalette
             }
 
             if ($trimmed[0] !== '#' && ! str_contains($trimmed, '(') && ! str_starts_with($trimmed, 'rgb')) {
-                $constant = Color::class . '::' . $trimmed;
+                $constant = Color::class.'::'.$trimmed;
 
                 if (defined($constant)) {
                     return $this->normalize(constant($constant));

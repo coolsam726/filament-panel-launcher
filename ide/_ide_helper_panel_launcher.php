@@ -11,6 +11,4 @@ use Coolsam\PanelLauncher\PanelLauncherOptions;
  *
  * @method $this launcher(Closure(PanelLauncherOptions): mixed|PanelLauncherOptions $configure)
  */
-class Panel
-{
-}
+class Panel {}

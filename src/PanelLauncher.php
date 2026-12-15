@@ -20,25 +20,25 @@ class PanelLauncher
     protected static ?Closure $configureUsing = null;
 
     /** @var array<string, mixed>|Closure|null */
-    protected array | Closure | null $icons = null;
+    protected array|Closure|null $icons = null;
 
     /** @var array<string, mixed>|Closure|null */
-    protected array | Closure | null $accents = null;
+    protected array|Closure|null $accents = null;
 
     /** @var array<string, string>|Closure|null */
-    protected array | Closure | null $labels = null;
+    protected array|Closure|null $labels = null;
 
     /** @var list<string>|Closure|null */
-    protected array | Closure | null $exclude = null;
+    protected array|Closure|null $exclude = null;
 
     /** @var list<string>|Closure|null */
-    protected array | Closure | null $sort = null;
+    protected array|Closure|null $sort = null;
 
     protected ?string $renderHook = null;
 
-    protected string | Closure | null $background = null;
+    protected string|Closure|null $background = null;
 
-    protected string | Closure | null $darkBackground = null;
+    protected string|Closure|null $darkBackground = null;
 
     public static function configureUsing(Closure $callback): void
     {
@@ -59,7 +59,7 @@ class PanelLauncher
     /**
      * @param  array<string, mixed>|Closure  $icons
      */
-    public function icons(array | Closure $icons): static
+    public function icons(array|Closure $icons): static
     {
         $this->icons = $icons;
 
@@ -69,7 +69,7 @@ class PanelLauncher
     /**
      * @param  array<string, mixed>|Closure  $accents
      */
-    public function accents(array | Closure $accents): static
+    public function accents(array|Closure $accents): static
     {
         $this->accents = $accents;
 
@@ -79,7 +79,7 @@ class PanelLauncher
     /**
      * @param  array<string, string>|Closure  $labels
      */
-    public function labels(array | Closure $labels): static
+    public function labels(array|Closure $labels): static
     {
         $this->labels = $labels;
 
@@ -89,7 +89,7 @@ class PanelLauncher
     /**
      * @param  list<string>|Closure  $exclude
      */
-    public function exclude(array | Closure $exclude): static
+    public function exclude(array|Closure $exclude): static
     {
         $this->exclude = $exclude;
 
@@ -99,7 +99,7 @@ class PanelLauncher
     /**
      * @param  list<string>|Closure  $sort
      */
-    public function sort(array | Closure $sort): static
+    public function sort(array|Closure $sort): static
     {
         $this->sort = $sort;
 
@@ -113,14 +113,14 @@ class PanelLauncher
         return $this;
     }
 
-    public function background(string | Closure | null $background): static
+    public function background(string|Closure|null $background): static
     {
         $this->background = $background;
 
         return $this;
     }
 
-    public function darkBackground(string | Closure | null $background): static
+    public function darkBackground(string|Closure|null $background): static
     {
         $this->darkBackground = $background;
 
@@ -140,7 +140,7 @@ class PanelLauncher
     {
         return $this->resolveBackgroundUrl(
             $this->evaluate($this->background) ?? config('filament-panel-launcher.background'),
-            dirname(__DIR__) . '/resources/svg/launcher-background.svg',
+            dirname(__DIR__).'/resources/svg/launcher-background.svg',
         );
     }
 
@@ -151,7 +151,7 @@ class PanelLauncher
     {
         return $this->resolveBackgroundUrl(
             $this->evaluate($this->darkBackground) ?? config('filament-panel-launcher.background_dark'),
-            dirname(__DIR__) . '/resources/svg/launcher-background-dark.svg',
+            dirname(__DIR__).'/resources/svg/launcher-background-dark.svg',
         );
     }
 
@@ -167,20 +167,20 @@ class PanelLauncher
                 || str_starts_with($value, '/')
                 || str_starts_with($value, 'url(')
             ) {
-                return str_starts_with($value, 'url(') ? $value : 'url(' . $value . ')';
+                return str_starts_with($value, 'url(') ? $value : 'url('.$value.')';
             }
 
-            return 'url(' . asset($value) . ')';
+            return 'url('.asset($value).')';
         }
 
-        return 'url(' . $this->svgDataUri($defaultSvgPath) . ')';
+        return 'url('.$this->svgDataUri($defaultSvgPath).')';
     }
 
     protected function svgDataUri(string $path): string
     {
         $svg = is_file($path) ? (string) file_get_contents($path) : '';
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     /**

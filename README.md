@@ -1,11 +1,64 @@
 # Filament Panel Launcher
 
-Odoo-style full-screen **Applications** launcher for multi-panel Filament apps. A waffle control on every panel opens a grid of all panels the user can access.
+Odoo-style **Applications** launcher for multi-panel [Filament](https://filamentphp.com) apps. A waffle control on every panel opens a grid of all panels the user can access — below the topbar, with accented tiles and light/dark backdrops.
+
+[![CI](https://img.shields.io/github/actions/workflow/status/coolsam726/filament-panel-launcher/tests.yml?branch=main&label=CI&style=for-the-badge&logo=github)](https://github.com/coolsam726/filament-panel-launcher/actions/workflows/tests.yml)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=for-the-badge)](https://github.com/coolsam726/filament-panel-launcher/actions/workflows/tests.yml)
+[![Filament](https://img.shields.io/badge/Filament-4.x%20%7C%205.x-fdae4b?style=for-the-badge)](https://filamentphp.com)
+[![Packagist Downloads](https://img.shields.io/packagist/dt/coolsam/filament-panel-launcher?style=for-the-badge&logo=packagist&logoColor=white)](https://packagist.org/packages/coolsam/filament-panel-launcher)
+[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
+[![License](https://img.shields.io/github/license/coolsam726/filament-panel-launcher?style=for-the-badge)](LICENSE.md)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/coolsam/filament-panel-launcher?style=for-the-badge&logo=packagist&logoColor=white)](https://packagist.org/packages/coolsam/filament-panel-launcher)
+
+![Filament Panel Launcher](./docs/images/filament-2560x1440.jpg)
+
+## Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Icons](#icons)
+- [Layout & appearance](#layout--appearance)
+- [Mobile](#mobile)
+- [IDE autocomplete](#ide-autocomplete)
+- [Config](#config)
+- [Testing](#testing)
+- [Changelog](#changelog)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Overview
+
+When an app has many Filament panels (Admin, CRM, HR, …), users need a fast way to jump between them. **Panel Launcher** mounts a waffle button on `TOPBAR_START`, then opens an Odoo-style applications grid **under the Filament topbar** (sidebar + main replaced while open). Escape or the waffle closes it.
+
+| Light | Dark |
+|-------|------|
+| ![Launcher open (light)](./docs/images/launcher-open-light.jpg) | ![Launcher open (dark)](./docs/images/launcher-open-dark.jpg) |
+
+| Closed waffle | Open from CRM |
+|---------------|---------------|
+| ![Waffle on Admin (light)](./docs/images/waffle-closed-light.jpg) | ![Launcher from CRM](./docs/images/launcher-crm-light.jpg) |
+
+## Features
+
+- **Auto-register** on every panel via `Panel::configureUsing` (opt out per panel or globally)
+- Per-panel tile metadata with `->launcher()` (icon, accent, label, sort, hidden)
+- Global overrides via `PanelLauncher::configureUsing()` / config maps
+- Heroicon, image, HTML, and default multi-color SVG icons
+- Packaged light/dark SVG backdrops (overridable)
+- Mobile-friendly waffle on `TOPBAR_START` (before the sidebar hamburger)
+- Open/close transitions with staggered tile entrance
+- IDE helpers for PhpStorm / Intelephense / PHPStan
 
 ## Requirements
 
-- PHP 8.2+
-- Filament `^4.5|^5.0`
+| Package | Version |
+|---------|---------|
+| PHP | 8.2+ |
+| Filament | 4.5+ or 5.x |
+| Laravel | 11.x – 13.x (via Filament / Testbench) |
 
 ## Installation
 
@@ -26,15 +79,28 @@ If you use a custom Filament theme, add:
 @source '../../../../vendor/coolsam/filament-panel-launcher/resources/css/panel-launcher.css';
 ```
 
-Then rebuild the theme. Also run:
+Then rebuild the theme and run:
 
 ```bash
 php artisan filament:assets
 ```
 
-## Usage
+By default the package **auto-registers** on every panel. No per-panel `->plugin()` call is required unless you disable auto-register or want plugin-scoped options.
 
-By default the package **auto-registers** on every panel via `Panel::configureUsing`. No per-panel plugin call is required.
+### Manual plugin registration
+
+```php
+use Coolsam\PanelLauncher\PanelLauncherPlugin;
+
+public function panel(Panel $panel): Panel
+{
+    return $panel
+        // ...
+        ->plugin(PanelLauncherPlugin::make());
+}
+```
+
+## Usage
 
 ### Per-panel metadata (preferred)
 
@@ -90,16 +156,6 @@ PanelLauncher::configureUsing(function (PanelLauncher $launcher): void {
 });
 ```
 
-## IDE autocomplete
-
-`->launcher()` is a Filament `Panel` mixin. Editors need a declared `@method`:
-
-| Tool | How |
-|------|-----|
-| **VS Code (Intelephense)** / PhpStorm | Indexes `vendor/coolsam/filament-panel-launcher/ide/_ide_helper_panel_launcher.php` (not Composer-autoloaded). If ignored, add that folder to `intelephense.environment.includePaths`. |
-| **PHPStan / Larastan** | Auto-includes `extension.neon` stubs when using `phpstan/extension-installer`; otherwise `includes: [vendor/coolsam/filament-panel-launcher/extension.neon]`. |
-| **ide-helper** (optional) | Typed mixins are picked up by `php artisan ide-helper:generate` in the app. |
-
 ## Icons
 
 | Kind | How | Look |
@@ -133,10 +189,41 @@ The waffle mounts on `PanelsRenderHook::TOPBAR_START` so it appears **before** F
 
 Translation keys use the `filament-panel-launcher::` namespace. Blade views use the `panel-launcher::` view namespace.
 
+## IDE autocomplete
+
+`->launcher()` is a Filament `Panel` mixin. Editors need a declared `@method`:
+
+| Tool | How |
+|------|-----|
+| **VS Code (Intelephense)** / PhpStorm | Indexes `vendor/coolsam/filament-panel-launcher/ide/_ide_helper_panel_launcher.php` (not Composer-autoloaded). If ignored, add that folder to `intelephense.environment.includePaths`. |
+| **PHPStan / Larastan** | Auto-includes `extension.neon` stubs when using `phpstan/extension-installer`; otherwise `includes: [vendor/coolsam/filament-panel-launcher/extension.neon]`. |
+| **ide-helper** (optional) | Typed mixins are picked up by `php artisan ide-helper:generate` in the app. |
+
 ## Config
 
-See [`config/filament-panel-launcher.php`](config/filament-panel-launcher.php).
+See [`config/filament-panel-launcher.php`](config/filament-panel-launcher.php) for `auto_register`, `exclude`, icon/accent/label/sort maps, render hook, and backgrounds.
+
+## Testing
+
+```bash
+composer test
+composer test-coverage   # requires pcov/xdebug; asserts 100% line coverage of src/
+composer lint
+composer analyse
+```
+
+## Changelog
+
+See [GitHub releases](https://github.com/coolsam726/filament-panel-launcher/releases) for version history.
+
+## Contributing
+
+Please see [CONTRIBUTING](.github/CONTRIBUTING.md).
+
+## Security
+
+If you discover a security vulnerability, please email the maintainer privately instead of opening a public issue.
 
 ## License
 
-MIT
+The MIT License (MIT). See [LICENSE.md](LICENSE.md).

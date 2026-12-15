@@ -21,7 +21,7 @@ class PanelMixin
      */
     public function launcher(): Closure
     {
-        return function (Closure | PanelLauncherOptions $configure): Panel {
+        return function (Closure|PanelLauncherOptions $configure): Panel {
             /** @var Panel $this */
             $options = $configure instanceof PanelLauncherOptions
                 ? $configure

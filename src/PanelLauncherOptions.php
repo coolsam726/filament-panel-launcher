@@ -15,11 +15,11 @@ class PanelLauncherOptions
 
     protected mixed $accent = null;
 
-    protected string | Closure | null $label = null;
+    protected string|Closure|null $label = null;
 
-    protected int | Closure | null $sort = null;
+    protected int|Closure|null $sort = null;
 
-    protected bool | Closure $hidden = false;
+    protected bool|Closure $hidden = false;
 
     public static function make(): static
     {
@@ -40,21 +40,21 @@ class PanelLauncherOptions
         return $this;
     }
 
-    public function label(string | Closure | null $label): static
+    public function label(string|Closure|null $label): static
     {
         $this->label = $label;
 
         return $this;
     }
 
-    public function sort(int | Closure | null $sort): static
+    public function sort(int|Closure|null $sort): static
     {
         $this->sort = $sort;
 
         return $this;
     }
 
-    public function hidden(bool | Closure $condition = true): static
+    public function hidden(bool|Closure $condition = true): static
     {
         $this->hidden = $condition;
 

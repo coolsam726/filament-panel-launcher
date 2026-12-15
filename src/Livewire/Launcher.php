@@ -40,7 +40,7 @@ class Launcher extends Component
 
     protected function waffleSvg(): string
     {
-        $path = dirname(__DIR__, 2) . '/resources/svg/waffle.svg';
+        $path = dirname(__DIR__, 2).'/resources/svg/waffle.svg';
 
         return is_file($path) ? (string) file_get_contents($path) : '';
     }
