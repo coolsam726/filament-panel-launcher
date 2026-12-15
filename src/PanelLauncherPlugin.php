@@ -95,12 +95,20 @@ class PanelLauncherPlugin implements Plugin
 
     public function boot(Panel $panel): void
     {
-        $launcher = $this->launcher();
+        // Stock Filament topbar renders TOPBAR_START with no scopes, so a
+        // panel-id scope never matches. Register once globally; the Livewire
+        // component resolves the current panel itself.
+        static $registered = false;
+
+        if ($registered) {
+            return;
+        }
+
+        $registered = true;
 
         FilamentView::registerRenderHook(
-            $launcher->getRenderHook(),
+            $this->launcher()->getRenderHook(),
             fn (): string => Blade::render('@livewire(\'coolsam.panel-launcher\')'),
-            scopes: $panel->getId(),
         );
     }
 }
