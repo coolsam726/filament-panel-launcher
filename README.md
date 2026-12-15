@@ -72,6 +72,12 @@ Publish the config (optional):
 php artisan vendor:publish --tag=filament-panel-launcher-config
 ```
 
+Publish translations (optional — override any of the bundled Filament locales):
+
+```bash
+php artisan vendor:publish --tag=filament-panel-launcher-translations
+```
+
 If you use a custom Filament theme, add:
 
 ```css
@@ -134,7 +140,9 @@ Or pass a prebuilt object:
 );
 ```
 
-Resolution order for icon / accent / label: **panel `->launcher()`** → global config / `PanelLauncher::configureUsing` maps → `brandLogo` / panel `primary` → package defaults.
+Resolution order for icon / accent / label: **panel `->launcher()`** → global config / `PanelLauncher::configureUsing` maps → `brandLogo` / panel **primary color** → package / Filament defaults.
+
+When no launcher accent is set, the tile uses the panel’s configured `primary` color (or Filament’s default primary if the panel has none).
 
 ### Global overrides (optional)
 
@@ -187,7 +195,19 @@ The waffle control is a tight **3×3** grid icon.
 
 The waffle mounts on `PanelsRenderHook::TOPBAR_START` so it appears **before** Filament’s sidebar hamburger on small screens (`fi-topbar-start` / logo hooks are hidden below `lg`).
 
-Translation keys use the `filament-panel-launcher::` namespace. Blade views use the `panel-launcher::` view namespace.
+## Translations
+
+UI strings ship for every locale Filament supports (`resources/lang/*/launcher.php`). Keys live under the `filament-panel-launcher::` namespace:
+
+| Key | English |
+|-----|---------|
+| `launcher.applications` | Applications |
+| `launcher.open` | Open applications |
+| `launcher.close` | Close applications |
+| `launcher.empty` | No panels available. |
+| `launcher.current` | Current |
+
+Regenerate after Filament adds locales: `php bin/generate-translations.php`. Blade views use the `panel-launcher::` view namespace.
 
 ## IDE autocomplete
 

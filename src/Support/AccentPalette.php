@@ -7,12 +7,15 @@ namespace Coolsam\PanelLauncher\Support;
 use BackedEnum;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
+use Filament\Support\Colors\ColorManager;
 use UnitEnum;
 
 final class AccentPalette
 {
     /**
      * @var list<string>
+     *
+     * @deprecated Kept for backward compatibility with callers that referenced the palette.
      */
     public const DEFAULTS = [
         '#f59e0b',
@@ -45,13 +48,11 @@ final class AccentPalette
             return $this->normalize($this->overrides[$id]);
         }
 
-        $primary = $panel->getColors()['primary'] ?? null;
+        // Prefer the panel's configured primary; otherwise Filament's default primary.
+        $primary = $panel->getColors()['primary']
+            ?? ColorManager::DEFAULT_COLORS['primary'];
 
-        if ($primary !== null) {
-            return $this->normalize($primary);
-        }
-
-        return self::DEFAULTS[abs(crc32($id)) % count(self::DEFAULTS)];
+        return $this->normalize($primary);
     }
 
     public function normalize(mixed $color): string

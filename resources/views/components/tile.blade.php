@@ -22,5 +22,10 @@
             :accent="$panel->accent"
         />
     </span>
-    <span class="fi-panel-launcher-label">{{ $panel->label }}</span>
+    <span class="fi-panel-launcher-label">
+        {{ $panel->label }}
+        @if ($panel->isCurrent)
+            <span class="sr-only">({{ __('filament-panel-launcher::launcher.current') }})</span>
+        @endif
+    </span>
 </{{ $tag }}>

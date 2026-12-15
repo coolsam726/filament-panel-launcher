@@ -73,7 +73,13 @@ class PanelLauncherOptions
 
     public function hasAccent(): bool
     {
-        return $this->accent !== null;
+        if ($this->accent === null) {
+            return false;
+        }
+
+        $accent = $this->evaluate($this->accent);
+
+        return ! (is_string($accent) && trim($accent) === '');
     }
 
     public function getAccent(): mixed

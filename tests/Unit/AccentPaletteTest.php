@@ -10,6 +10,7 @@ use Coolsam\PanelLauncher\Support\PanelLauncherRegistry;
 use Coolsam\PanelLauncher\Tests\TestCase;
 use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
+use Filament\Support\Colors\ColorManager;
 
 enum PlainColorEnum
 {
@@ -58,16 +59,36 @@ final class AccentPaletteTest extends TestCase
         $this->assertSame(AccentPalette::DEFAULTS[0], $palette->normalize([]));
     }
 
-    public function test_falls_back_to_panel_primary_then_default_hash(): void
+    public function test_falls_back_to_panel_primary_then_filament_default_primary(): void
     {
         $admin = Filament::getPanel('admin');
         $palette = new AccentPalette([], new PanelLauncherRegistry);
 
-        $hex = $palette->resolve($admin);
-        $this->assertNotSame('', $hex);
+        // Admin test panel configures Color::Amber as primary.
+        $this->assertSame(
+            $palette->normalize(Color::Amber),
+            $palette->resolve($admin),
+        );
 
+        // Secret panel has no colors() / launcher accent → Filament default primary.
         $secret = Filament::getPanel('secret');
-        $fallback = $palette->resolve($secret);
-        $this->assertContains($fallback, AccentPalette::DEFAULTS);
+        $this->assertSame(
+            $palette->normalize(ColorManager::DEFAULT_COLORS['primary']),
+            $palette->resolve($secret),
+        );
+    }
+
+    public function test_empty_string_launcher_accent_falls_through_to_primary(): void
+    {
+        $panel = Filament::getPanel('admin');
+        $registry = new PanelLauncherRegistry;
+        $registry->register($panel, PanelLauncherOptions::make()->accent(''));
+
+        $palette = new AccentPalette([], $registry);
+
+        $this->assertSame(
+            $palette->normalize(Color::Amber),
+            $palette->resolve($panel),
+        );
     }
 }
