@@ -57,7 +57,12 @@
         aria-label="{{ __('filament-panel-launcher::launcher.applications') }}"
         x-show="open"
         x-cloak
-        x-transition.opacity.duration.150ms
+        x-transition:enter="fi-panel-launcher-transition"
+        x-transition:enter-start="fi-panel-launcher-transition-out"
+        x-transition:enter-end="fi-panel-launcher-transition-in"
+        x-transition:leave="fi-panel-launcher-transition fi-panel-launcher-transition-leave"
+        x-transition:leave-start="fi-panel-launcher-transition-in"
+        x-transition:leave-end="fi-panel-launcher-transition-out"
         style="
             display: none;
             --fi-panel-launcher-bg: {{ $background }};
@@ -72,7 +77,7 @@
             @else
                 <ul class="fi-panel-launcher-grid">
                     @foreach ($panels as $panel)
-                        <li>
+                        <li style="--fi-panel-launcher-i: {{ $loop->index }}">
                             <x-panel-launcher::tile :panel="$panel" />
                         </li>
                     @endforeach

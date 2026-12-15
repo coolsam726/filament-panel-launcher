@@ -66,6 +66,7 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    transition: opacity 220ms ease;
 }
 
 .dark .fi-panel-launcher-backdrop {
@@ -250,9 +251,59 @@ body.fi-panel-launcher-open {
     overflow: hidden;
 }
 
+/* Panel open / close */
+.fi-panel-launcher-transition {
+    transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: top center;
+    will-change: opacity, transform;
+}
+
+.fi-panel-launcher-transition-leave {
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+
+.fi-panel-launcher-transition-out {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.985);
+}
+
+.fi-panel-launcher-transition-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Staggered tile entrance while launcher is open */
+@keyframes fi-panel-launcher-tile-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+body.fi-panel-launcher-open .fi-panel-launcher-grid > li {
+    animation: fi-panel-launcher-tile-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(40ms + (var(--fi-panel-launcher-i, 0) * 28ms));
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fi-panel-launcher-tile,
-    .fi-panel-launcher-panel {
+    .fi-panel-launcher-panel,
+    .fi-panel-launcher-transition,
+    .fi-panel-launcher-backdrop {
         transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+    body.fi-panel-launcher-open .fi-panel-launcher-grid > li {
+        animation: none !important;
     }
 }
