@@ -1,5 +1,4 @@
 @php
-    use Filament\Support\Icons\Heroicon;
     use Filament\Support\Facades\FilamentAsset;
 @endphp
 
@@ -18,13 +17,16 @@
         open: false,
         openLauncher() {
             this.open = true
-            document.body.classList.add('fi-panel-launcher-lock')
-            this.$nextTick(() => this.$refs.closeBtn?.focus())
+            document.body.classList.add('fi-panel-launcher-open')
+            this.$nextTick(() => this.$refs.waffle?.focus())
         },
         closeLauncher() {
             this.open = false
-            document.body.classList.remove('fi-panel-launcher-lock')
+            document.body.classList.remove('fi-panel-launcher-open')
             this.$refs.waffle?.focus()
+        },
+        toggleLauncher() {
+            this.open ? this.closeLauncher() : this.openLauncher()
         },
     }"
     x-on:keydown.escape.window="if (open) closeLauncher()"
@@ -34,46 +36,35 @@
         class="fi-panel-launcher-waffle"
         x-ref="waffle"
         x-bind:aria-expanded="open.toString()"
-        aria-controls="fi-panel-launcher-overlay"
+        aria-controls="fi-panel-launcher-panel"
         aria-label="{{ __('filament-panel-launcher::launcher.open') }}"
-        x-on:click="openLauncher()"
+        x-on:click="toggleLauncher()"
     >
-        {{
-            \Filament\Support\generate_icon_html(
-                Heroicon::OutlinedSquares2x2,
-                attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-panel-launcher-waffle-icon']),
-            )
-        }}
+        <span class="fi-panel-launcher-waffle-icon" aria-hidden="true">
+            {!! $waffleSvg !!}
+        </span>
     </button>
 
+    {{--
+        Odoo-style: covers sidebar + main only (below the Filament topbar).
+        Topbar stays interactive; waffle toggles open/close (no separate chrome header).
+    --}}
     <div
-        id="fi-panel-launcher-overlay"
-        class="fi-panel-launcher-overlay"
+        id="fi-panel-launcher-panel"
+        class="fi-panel-launcher-panel"
         role="dialog"
         aria-modal="true"
         aria-label="{{ __('filament-panel-launcher::launcher.applications') }}"
         x-show="open"
         x-cloak
         x-transition.opacity.duration.150ms
-        style="display: none"
+        style="
+            display: none;
+            --fi-panel-launcher-bg: {{ $background }};
+            --fi-panel-launcher-bg-dark: {{ $darkBackground }};
+        "
     >
-        <div class="fi-panel-launcher-header">
-            <h2 class="fi-panel-launcher-title">{{ __('filament-panel-launcher::launcher.applications') }}</h2>
-            <button
-                type="button"
-                class="fi-panel-launcher-close"
-                x-ref="closeBtn"
-                aria-label="{{ __('filament-panel-launcher::launcher.close') }}"
-                x-on:click="closeLauncher()"
-            >
-                {{
-                    \Filament\Support\generate_icon_html(
-                        Heroicon::OutlinedXMark,
-                        attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['w-5', 'h-5']),
-                    )
-                }}
-            </button>
-        </div>
+        <div class="fi-panel-launcher-backdrop" aria-hidden="true"></div>
 
         <div class="fi-panel-launcher-body">
             @if ($panels->isEmpty())

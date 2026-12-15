@@ -109,6 +109,24 @@ PanelLauncher::configureUsing(function (PanelLauncher $launcher): void {
 | Heroicon / `heroicon-*` | Monochrome | Tinted with accent |
 | Custom image path/URL / Htmlable | Full color | No recolor |
 
+## Layout & appearance
+
+The open launcher **keeps the Filament topbar** and replaces only the sidebar + main area below it (Odoo-style), not a full-viewport modal. Click the waffle again (or press Escape) to close.
+
+Apps sit as **white squircles** on a lavender backdrop (dark mode: charcoal tiles on a dark geometric backdrop). Override the backdrop:
+
+```php
+PanelLauncher::configureUsing(function (PanelLauncher $launcher): void {
+    $launcher
+        ->background('images/apps-bg.svg')       // or full URL
+        ->darkBackground('images/apps-bg-dark.svg');
+});
+```
+
+Or in config: `background` / `background_dark`. `null` uses the packaged SVG backgrounds.
+
+The waffle control is a tight **3×3** grid icon.
+
 ## Mobile
 
 The waffle mounts on `PanelsRenderHook::TOPBAR_START` so it appears **before** Filament’s sidebar hamburger on small screens (`fi-topbar-start` / logo hooks are hidden below `lg`).

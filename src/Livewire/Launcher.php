@@ -18,6 +18,9 @@ class Launcher extends Component
 
         return view('panel-launcher::livewire.launcher', [
             'panels' => $launcher->panels(),
+            'background' => $launcher->getBackgroundUrl(),
+            'darkBackground' => $launcher->getDarkBackgroundUrl(),
+            'waffleSvg' => $this->waffleSvg(),
         ]);
     }
 
@@ -33,5 +36,12 @@ class Launcher extends Component
         }
 
         return PanelLauncher::make();
+    }
+
+    protected function waffleSvg(): string
+    {
+        $path = dirname(__DIR__, 2) . '/resources/svg/waffle.svg';
+
+        return is_file($path) ? (string) file_get_contents($path) : '';
     }
 }

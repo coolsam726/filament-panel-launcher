@@ -76,4 +76,16 @@ return [
     */
     'render_hook' => PanelsRenderHook::TOPBAR_START,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Launcher backdrop (light / dark)
+    |--------------------------------------------------------------------------
+    |
+    | URL, site-relative path, asset path, or null to use the packaged SVG.
+    | Examples: 'images/apps-bg.svg', '/storage/launcher.png', full https URL.
+    |
+    */
+    'background' => null,
+    'background_dark' => null,
+
 ];
