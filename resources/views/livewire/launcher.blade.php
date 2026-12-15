@@ -37,7 +37,9 @@
         x-ref="waffle"
         x-bind:aria-expanded="open.toString()"
         aria-controls="fi-panel-launcher-panel"
-        aria-label="{{ __('filament-panel-launcher::launcher.open') }}"
+        x-bind:aria-label="open
+            ? @js(__('filament-panel-launcher::launcher.close'))
+            : @js(__('filament-panel-launcher::launcher.open'))"
         x-on:click="toggleLauncher()"
     >
         <span class="fi-panel-launcher-waffle-icon" aria-hidden="true">
