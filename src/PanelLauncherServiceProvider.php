@@ -20,6 +20,16 @@ class PanelLauncherServiceProvider extends PackageServiceProvider
 
     public static string $viewNamespace = 'panel-launcher';
 
+    protected static bool $mixinRegistered = false;
+
+    /**
+     * @internal Reset Panel::mixin registration between tests.
+     */
+    public static function flushMixinRegistration(): void
+    {
+        static::$mixinRegistered = false;
+    }
+
     public function configurePackage(Package $package): void
     {
         $package
@@ -33,26 +43,25 @@ class PanelLauncherServiceProvider extends PackageServiceProvider
     {
         $this->app->singleton(PanelLauncher::class);
         $this->app->singleton(PanelLauncherRegistry::class);
+
+        // Mixins must be available before Filament boots routes and resolves panels.
+        if (! static::$mixinRegistered) {
+            Panel::mixin(new PanelMixin);
+            static::$mixinRegistered = true;
+        }
     }
 
     public function packageBooted(): void
     {
         FilamentAsset::register(
             [
-                Css::make('panel-launcher', __DIR__ . '/../resources/css/panel-launcher.css'),
+                Css::make('panel-launcher', __DIR__.'/../resources/css/panel-launcher.css'),
             ],
             'coolsam/filament-panel-launcher',
         );
 
         if (class_exists(Livewire::class) && $this->app->bound('livewire')) {
             Livewire::component('coolsam.panel-launcher', Launcher::class);
-        }
-
-        static $mixinRegistered = false;
-
-        if (! $mixinRegistered) {
-            Panel::mixin(new PanelMixin);
-            $mixinRegistered = true;
         }
 
         if (config('filament-panel-launcher.auto_register', true)) {

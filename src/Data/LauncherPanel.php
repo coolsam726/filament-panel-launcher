@@ -14,7 +14,7 @@ readonly class LauncherPanel
         public string $id,
         public string $label,
         public ?string $url,
-        public string | Htmlable | BackedEnum $icon,
+        public string|Htmlable|BackedEnum $icon,
         public IconKind $iconKind,
         public string $accent,
         public bool $isCurrent,

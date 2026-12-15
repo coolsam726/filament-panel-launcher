@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Coolsam\PanelLauncher;
 
-use Coolsam\PanelLauncher\Livewire\Launcher;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Filament\Support\Facades\FilamentView;
@@ -16,9 +15,19 @@ class PanelLauncherPlugin implements Plugin
 
     protected ?PanelLauncher $launcher = null;
 
+    protected static bool $hookRegistered = false;
+
     public static function make(): static
     {
         return app(static::class);
+    }
+
+    /**
+     * @internal Reset render-hook registration between tests.
+     */
+    public static function flushRegisteredHook(): void
+    {
+        static::$hookRegistered = false;
     }
 
     public function getId(): string
@@ -29,7 +38,7 @@ class PanelLauncherPlugin implements Plugin
     /**
      * @param  array<string, mixed>|\Closure  $icons
      */
-    public function icons(array | \Closure $icons): static
+    public function icons(array|\Closure $icons): static
     {
         $this->launcher()->icons($icons);
 
@@ -39,7 +48,7 @@ class PanelLauncherPlugin implements Plugin
     /**
      * @param  array<string, mixed>|\Closure  $accents
      */
-    public function accents(array | \Closure $accents): static
+    public function accents(array|\Closure $accents): static
     {
         $this->launcher()->accents($accents);
 
@@ -49,7 +58,7 @@ class PanelLauncherPlugin implements Plugin
     /**
      * @param  array<string, string>|\Closure  $labels
      */
-    public function labels(array | \Closure $labels): static
+    public function labels(array|\Closure $labels): static
     {
         $this->launcher()->labels($labels);
 
@@ -59,7 +68,7 @@ class PanelLauncherPlugin implements Plugin
     /**
      * @param  list<string>|\Closure  $exclude
      */
-    public function exclude(array | \Closure $exclude): static
+    public function exclude(array|\Closure $exclude): static
     {
         $this->launcher()->exclude($exclude);
 
@@ -69,7 +78,7 @@ class PanelLauncherPlugin implements Plugin
     /**
      * @param  list<string>|\Closure  $sort
      */
-    public function sort(array | \Closure $sort): static
+    public function sort(array|\Closure $sort): static
     {
         $this->launcher()->sort($sort);
 
@@ -98,13 +107,11 @@ class PanelLauncherPlugin implements Plugin
         // Stock Filament topbar renders TOPBAR_START with no scopes, so a
         // panel-id scope never matches. Register once globally; the Livewire
         // component resolves the current panel itself.
-        static $registered = false;
-
-        if ($registered) {
+        if (static::$hookRegistered) {
             return;
         }
 
-        $registered = true;
+        static::$hookRegistered = true;
 
         FilamentView::registerRenderHook(
             $this->launcher()->getRenderHook(),

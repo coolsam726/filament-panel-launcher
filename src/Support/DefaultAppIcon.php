@@ -10,7 +10,7 @@ final class DefaultAppIcon
 {
     public static function html(): HtmlString
     {
-        $path = dirname(__DIR__, 2) . '/resources/svg/default-app-icon.svg';
+        $path = dirname(__DIR__, 2).'/resources/svg/default-app-icon.svg';
         $svg = is_file($path) ? (string) file_get_contents($path) : self::fallbackSvg();
 
         return new HtmlString($svg);
