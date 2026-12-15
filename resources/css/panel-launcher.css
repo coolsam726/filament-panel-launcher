@@ -1,0 +1,262 @@
+.fi-panel-launcher {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: 0.5rem;
+}
+
+.fi-panel-launcher-waffle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    color: var(--gray-500, #6b7280);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.fi-panel-launcher-waffle:hover,
+.fi-panel-launcher-waffle:focus-visible {
+    background: color-mix(in oklab, var(--gray-950, #030712) 5%, transparent);
+    outline: none;
+}
+
+.dark .fi-panel-launcher-waffle:hover,
+.dark .fi-panel-launcher-waffle:focus-visible {
+    background: color-mix(in oklab, white 5%, transparent);
+}
+
+.fi-panel-launcher-waffle-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+body.fi-panel-launcher-lock {
+    overflow: hidden;
+}
+
+.fi-panel-launcher-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(160deg, #ebe4f0 0%, #e8eef8 45%, #f3eef8 100%);
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+        env(safe-area-inset-left, 0);
+}
+
+.dark .fi-panel-launcher-overlay {
+    background: linear-gradient(160deg, #1f1a24 0%, #171a22 50%, #1a1824 100%);
+}
+
+.fi-panel-launcher-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    background: color-mix(in oklab, white 82%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-950, #030712) 8%, transparent);
+}
+
+.dark .fi-panel-launcher-header {
+    background: color-mix(in oklab, var(--gray-900, #111827) 88%, transparent);
+    border-bottom-color: color-mix(in oklab, white 10%, transparent);
+}
+
+.fi-panel-launcher-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-950, #030712);
+}
+
+.dark .fi-panel-launcher-title {
+    color: white;
+}
+
+.fi-panel-launcher-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--gray-600, #4b5563);
+    cursor: pointer;
+}
+
+.fi-panel-launcher-close:hover,
+.fi-panel-launcher-close:focus-visible {
+    background: color-mix(in oklab, var(--gray-950, #030712) 6%, transparent);
+    outline: none;
+}
+
+.dark .fi-panel-launcher-close {
+    color: var(--gray-300, #d1d5db);
+}
+
+.fi-panel-launcher-body {
+    flex: 1;
+    overflow: auto;
+    padding: 1.25rem 1rem 2rem;
+}
+
+.fi-panel-launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    list-style: none;
+    padding: 0;
+}
+
+@media (min-width: 640px) {
+    .fi-panel-launcher-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem 1rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .fi-panel-launcher-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .fi-panel-launcher-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1.75rem 1.25rem;
+        padding-top: 1rem;
+    }
+}
+
+.fi-panel-launcher-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.fi-panel-launcher-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--gray-950, #030712) 8%, transparent);
+    border: 2px solid transparent;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+@media (min-width: 1024px) {
+    .fi-panel-launcher-tile {
+        width: 5rem;
+        height: 5rem;
+        border-radius: 1.15rem;
+    }
+}
+
+.dark .fi-panel-launcher-tile {
+    background: var(--gray-800, #1f2937);
+    box-shadow: none;
+}
+
+.fi-panel-launcher-item:hover .fi-panel-launcher-tile,
+.fi-panel-launcher-item:focus-visible .fi-panel-launcher-tile {
+    transform: translateY(-1px);
+}
+
+.fi-panel-launcher-item.is-current .fi-panel-launcher-tile {
+    border-color: var(--fi-panel-launcher-accent, #6366f1);
+}
+
+.fi-panel-launcher-tile-wash {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70%;
+    height: 70%;
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--fi-panel-launcher-accent, #6366f1) 14%, transparent);
+}
+
+.fi-panel-launcher-glyph {
+    width: 2rem;
+    height: 2rem;
+    color: var(--fi-panel-launcher-accent, #6366f1);
+}
+
+@media (min-width: 1024px) {
+    .fi-panel-launcher-glyph {
+        width: 2.35rem;
+        height: 2.35rem;
+    }
+}
+
+.fi-panel-launcher-glyph svg,
+.fi-panel-launcher-glyph img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+.fi-panel-launcher-glyph.is-rich {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+    .fi-panel-launcher-glyph.is-rich {
+        width: 2.85rem;
+        height: 2.85rem;
+    }
+}
+
+.fi-panel-launcher-label {
+    max-width: 100%;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--gray-800, #1f2937);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.dark .fi-panel-launcher-label {
+    color: var(--gray-200, #e5e7eb);
+}
+
+.fi-panel-launcher-empty {
+    text-align: center;
+    color: var(--gray-600, #4b5563);
+    padding: 3rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-panel-launcher-tile,
+    .fi-panel-launcher-overlay {
+        transition: none !important;
+    }
+}

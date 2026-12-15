@@ -1,0 +1,69 @@
+{
+    "name": "coolsam/filament-panel-launcher",
+    "description": "Odoo-style full-screen panel launcher for multi-panel Filament apps.",
+    "keywords": [
+        "coolsam",
+        "laravel",
+        "filament",
+        "filament-plugin",
+        "panel-launcher",
+        "panels",
+        "navigation"
+    ],
+    "homepage": "https://github.com/coolsam726/filament-panel-launcher",
+    "support": {
+        "issues": "https://github.com/coolsam726/filament-panel-launcher/issues",
+        "source": "https://github.com/coolsam726/filament-panel-launcher"
+    },
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sam Maosa",
+            "email": "maosa.sam@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.5|^5.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Coolsam\\PanelLauncher\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Coolsam\\PanelLauncher\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Coolsam\\PanelLauncher\\PanelLauncherServiceProvider"
+            ],
+            "aliases": {
+                "PanelLauncher": "Coolsam\\PanelLauncher\\Facades\\PanelLauncher"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
