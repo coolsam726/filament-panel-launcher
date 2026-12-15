@@ -36,7 +36,41 @@ php artisan filament:assets
 
 By default the package **auto-registers** on every panel via `Panel::configureUsing`. No per-panel plugin call is required.
 
-App-wide customization in a service provider:
+### Per-panel metadata (preferred)
+
+Each panel owns its tile via `->launcher()`:
+
+```php
+use Coolsam\PanelLauncher\PanelLauncherOptions;
+use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
+
+return $panel
+    ->id('hr')
+    ->path('hr')
+    ->brandName('HR')
+    ->launcher(fn (PanelLauncherOptions $launcher) => $launcher
+        ->icon(Heroicon::OutlinedUsers)
+        ->accent(Color::Rose)
+        ->label('Human Resources') // optional; defaults to brandName
+        ->sort(20)                 // lower first
+        ->hidden(false)            // omit from the grid when true
+    );
+```
+
+Or pass a prebuilt object:
+
+```php
+->launcher(
+    PanelLauncherOptions::make()
+        ->icon(asset('images/panels/hr.svg'))
+        ->sort(10)
+);
+```
+
+Resolution order for icon / accent / label: **panel `->launcher()`** → global config / `PanelLauncher::configureUsing` maps → `brandLogo` / panel `primary` → package defaults.
+
+### Global overrides (optional)
 
 ```php
 use Coolsam\PanelLauncher\PanelLauncher;
@@ -47,47 +81,39 @@ PanelLauncher::configureUsing(function (PanelLauncher $launcher): void {
     $launcher
         ->icons([
             'admin' => Heroicon::OutlinedCog6Tooth,
-            'hr' => asset('images/panels/hr.svg'), // multi-color image
         ])
         ->accents([
             'admin' => Color::Amber,
-        ])
-        ->labels([
-            'admin' => 'Admin',
         ])
         ->sort(['hr', 'admin'])
         ->exclude(['secret-panel']);
 });
 ```
 
-Or register manually on a panel (and set `auto_register` to `false` in config):
+## IDE autocomplete
 
-```php
-use Coolsam\PanelLauncher\PanelLauncherPlugin;
+`->launcher()` is a Filament `Panel` mixin. Editors need a declared `@method`:
 
-$panel->plugin(
-    PanelLauncherPlugin::make()
-        ->icons(['app' => Heroicon::OutlinedHome])
-);
-```
-
-Translation keys use the `filament-panel-launcher::` namespace (e.g. `filament-panel-launcher::launcher.applications`). Blade views use the `panel-launcher::` view namespace.
+| Tool | How |
+|------|-----|
+| **VS Code (Intelephense)** / PhpStorm | Indexes `vendor/coolsam/filament-panel-launcher/ide/_ide_helper_panel_launcher.php` (not Composer-autoloaded). If ignored, add that folder to `intelephense.environment.includePaths`. |
+| **PHPStan / Larastan** | Auto-includes `extension.neon` stubs when using `phpstan/extension-installer`; otherwise `includes: [vendor/coolsam/filament-panel-launcher/extension.neon]`. |
+| **ide-helper** (optional) | Typed mixins are picked up by `php artisan ide-helper:generate` in the app. |
 
 ## Icons
 
 | Kind | How | Look |
 |------|-----|------|
 | Default | Odoo-style multi-color SVG | Full color in the white tile |
-| `brandLogo` string/URL | Image | Full color |
-| `brandLogo` Htmlable | HTML/SVG | Full color |
-| Heroicon / `heroicon-*` | Monochrome | Tinted with panel accent |
-| Custom image path/URL | Image | Full color |
-
-Accents resolve from config/`accents()`, then the panel `primary` color, then a hashed default palette.
+| `->launcher()->icon()` / `brandLogo` string | Image or Heroicon | Per kind |
+| Heroicon / `heroicon-*` | Monochrome | Tinted with accent |
+| Custom image path/URL / Htmlable | Full color | No recolor |
 
 ## Mobile
 
 The waffle mounts on `PanelsRenderHook::TOPBAR_START` so it appears **before** Filament’s sidebar hamburger on small screens (`fi-topbar-start` / logo hooks are hidden below `lg`).
+
+Translation keys use the `filament-panel-launcher::` namespace. Blade views use the `panel-launcher::` view namespace.
 
 ## Config
 

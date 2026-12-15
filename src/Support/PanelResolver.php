@@ -21,6 +21,7 @@ final class PanelResolver
         protected array $labels = [],
         /** @var list<string> */
         protected array $sort = [],
+        protected ?PanelLauncherRegistry $registry = null,
     ) {}
 
     /**
@@ -29,16 +30,26 @@ final class PanelResolver
     public function panels(): Collection
     {
         $currentId = Filament::getCurrentOrDefaultPanel()?->getId();
+        $registry = $this->registry ?? app(PanelLauncherRegistry::class);
 
         $items = collect(Filament::getPanels())
-            ->filter(fn (Panel $panel): bool => ! in_array($panel->getId(), $this->exclude, true))
-            ->filter(fn (Panel $panel): bool => $this->canAccess($panel))
-            ->map(function (Panel $panel) use ($currentId): LauncherPanel {
+            ->filter(function (Panel $panel) use ($registry): bool {
+                if (in_array($panel->getId(), $this->exclude, true)) {
+                    return false;
+                }
+
+                if ($registry->get($panel)?->isHidden()) {
+                    return false;
+                }
+
+                return $this->canAccess($panel);
+            })
+            ->map(function (Panel $panel) use ($currentId, $registry): LauncherPanel {
                 [$icon, $kind] = $this->icons->resolve($panel);
 
                 return new LauncherPanel(
                     id: $panel->getId(),
-                    label: $this->labelFor($panel),
+                    label: $this->labelFor($panel, $registry),
                     url: $panel->getUrl(),
                     icon: $icon,
                     iconKind: $kind,
@@ -48,19 +59,43 @@ final class PanelResolver
             })
             ->values();
 
-        if ($this->sort === []) {
-            return $items;
-        }
+        return $this->sortPanels($items, $registry);
+    }
 
-        $order = array_flip($this->sort);
+    /**
+     * @param  Collection<int, LauncherPanel>  $items
+     * @return Collection<int, LauncherPanel>
+     */
+    protected function sortPanels(Collection $items, PanelLauncherRegistry $registry): Collection
+    {
+        $panelsById = collect(Filament::getPanels());
+        $globalOrder = array_flip($this->sort);
 
-        return $items->sortBy(function (LauncherPanel $panel) use ($order): int {
-            return $order[$panel->id] ?? (1000 + abs(crc32($panel->id)));
+        return $items->sortBy(function (LauncherPanel $item) use ($registry, $panelsById, $globalOrder): array {
+            /** @var Panel|null $panel */
+            $panel = $panelsById->get($item->id);
+            $options = $panel ? $registry->get($panel) : null;
+
+            if ($options?->hasSort()) {
+                return [0, $options->getSort()];
+            }
+
+            if (isset($globalOrder[$item->id])) {
+                return [1, $globalOrder[$item->id]];
+            }
+
+            return [2, 1000 + abs(crc32($item->id))];
         })->values();
     }
 
-    protected function labelFor(Panel $panel): string
+    protected function labelFor(Panel $panel, PanelLauncherRegistry $registry): string
     {
+        $options = $registry->get($panel);
+
+        if ($options?->hasLabel()) {
+            return (string) $options->getLabel();
+        }
+
         $id = $panel->getId();
 
         if (isset($this->labels[$id]) && $this->labels[$id] !== '') {

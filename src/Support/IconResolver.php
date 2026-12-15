@@ -15,13 +15,20 @@ final class IconResolver
     public function __construct(
         /** @var array<string, mixed> */
         protected array $overrides = [],
+        protected ?PanelLauncherRegistry $registry = null,
     ) {}
 
     /**
-     * @return array{0: string|Htmlable, 1: IconKind}
+     * @return array{0: string|Htmlable|BackedEnum, 1: IconKind}
      */
     public function resolve(Panel $panel): array
     {
+        $options = $this->registry?->get($panel);
+
+        if ($options?->hasIcon()) {
+            return $this->classify($options->getIcon());
+        }
+
         $id = $panel->getId();
 
         if (array_key_exists($id, $this->overrides)) {
@@ -42,7 +49,7 @@ final class IconResolver
     }
 
     /**
-     * @return array{0: string|Htmlable, 1: IconKind}
+     * @return array{0: string|Htmlable|BackedEnum, 1: IconKind}
      */
     protected function classify(mixed $icon): array
     {
@@ -51,7 +58,8 @@ final class IconResolver
         }
 
         if ($icon instanceof BackedEnum) {
-            return [(string) $icon->value, IconKind::Heroicon];
+            // Keep the enum for generate_icon_html() (e.g. Heroicon::OutlinedHome).
+            return [$icon, IconKind::Heroicon];
         }
 
         if ($icon instanceof UnitEnum) {
@@ -75,8 +83,6 @@ final class IconResolver
             || str_starts_with($value, 'data:')
             || str_contains($value, '.')
         ) {
-            // Paths/URLs/files — treat as images (e.g. images/hr.svg)
-            // Exclude heroicon-* names which contain no slash/dot typically
             if (! str_starts_with($value, 'heroicon-')) {
                 return [$value, IconKind::Image];
             }

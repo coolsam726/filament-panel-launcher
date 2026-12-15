@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Coolsam\PanelLauncher;
 
 use Coolsam\PanelLauncher\Livewire\Launcher;
+use Coolsam\PanelLauncher\Mixins\PanelMixin;
+use Coolsam\PanelLauncher\Support\PanelLauncherRegistry;
 use Filament\Panel;
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
@@ -30,6 +32,7 @@ class PanelLauncherServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->app->singleton(PanelLauncher::class);
+        $this->app->singleton(PanelLauncherRegistry::class);
     }
 
     public function packageBooted(): void
@@ -43,6 +46,13 @@ class PanelLauncherServiceProvider extends PackageServiceProvider
 
         if (class_exists(Livewire::class) && $this->app->bound('livewire')) {
             Livewire::component('coolsam.panel-launcher', Launcher::class);
+        }
+
+        static $mixinRegistered = false;
+
+        if (! $mixinRegistered) {
+            Panel::mixin(new PanelMixin);
+            $mixinRegistered = true;
         }
 
         if (config('filament-panel-launcher.auto_register', true)) {

@@ -8,6 +8,7 @@ use Closure;
 use Coolsam\PanelLauncher\Data\LauncherPanel;
 use Coolsam\PanelLauncher\Support\AccentPalette;
 use Coolsam\PanelLauncher\Support\IconResolver;
+use Coolsam\PanelLauncher\Support\PanelLauncherRegistry;
 use Coolsam\PanelLauncher\Support\PanelResolver;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Support\Collection;
@@ -146,12 +147,15 @@ class PanelLauncher
 
         $sort = (array) $this->evaluate($this->sort ?? config('filament-panel-launcher.sort', []));
 
+        $registry = app(PanelLauncherRegistry::class);
+
         return new PanelResolver(
-            icons: new IconResolver($icons),
-            accents: new AccentPalette($accents),
+            icons: new IconResolver($icons, $registry),
+            accents: new AccentPalette($accents, $registry),
             exclude: $exclude,
             labels: $labels,
             sort: array_values($sort),
+            registry: $registry,
         );
     }
 }

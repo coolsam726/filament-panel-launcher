@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Coolsam\PanelLauncher\Data;
 
+use BackedEnum;
 use Coolsam\PanelLauncher\Enums\IconKind;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -13,7 +14,7 @@ readonly class LauncherPanel
         public string $id,
         public string $label,
         public ?string $url,
-        public string | Htmlable $icon,
+        public string | Htmlable | BackedEnum $icon,
         public IconKind $iconKind,
         public string $accent,
         public bool $isCurrent,
@@ -36,9 +37,11 @@ readonly class LauncherPanel
             'id' => $this->id,
             'label' => $this->label,
             'url' => $this->url,
-            'icon' => $this->icon instanceof Htmlable
-                ? $this->icon->toHtml()
-                : (string) $this->icon,
+            'icon' => match (true) {
+                $this->icon instanceof Htmlable => $this->icon->toHtml(),
+                $this->icon instanceof BackedEnum => (string) $this->icon->value,
+                default => (string) $this->icon,
+            },
             'iconKind' => $this->iconKind->value,
             'accent' => $this->accent,
             'isCurrent' => $this->isCurrent,

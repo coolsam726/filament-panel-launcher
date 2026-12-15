@@ -11,28 +11,33 @@ use UnitEnum;
 final class AccentPalette
 {
     /**
-     * Default Odoo-ish accents (approx. Tailwind 500).
-     *
      * @var list<string>
      */
     public const DEFAULTS = [
-        '#f59e0b', // amber
-        '#0ea5e9', // sky
-        '#8b5cf6', // violet
-        '#10b981', // emerald
-        '#f43f5e', // rose
-        '#f97316', // orange
-        '#14b8a6', // teal
-        '#6366f1', // indigo
+        '#f59e0b',
+        '#0ea5e9',
+        '#8b5cf6',
+        '#10b981',
+        '#f43f5e',
+        '#f97316',
+        '#14b8a6',
+        '#6366f1',
     ];
 
     public function __construct(
         /** @var array<string, mixed> */
         protected array $overrides = [],
+        protected ?PanelLauncherRegistry $registry = null,
     ) {}
 
     public function resolve(Panel $panel): string
     {
+        $options = $this->registry?->get($panel);
+
+        if ($options?->hasAccent()) {
+            return $this->normalize($options->getAccent());
+        }
+
         $id = $panel->getId();
 
         if (array_key_exists($id, $this->overrides)) {
@@ -61,7 +66,6 @@ final class AccentPalette
                 return self::DEFAULTS[0];
             }
 
-            // Named Filament Color constant via string key, e.g. "Amber"
             if ($trimmed[0] !== '#' && ! str_contains($trimmed, '(') && ! str_starts_with($trimmed, 'rgb')) {
                 $constant = Color::class . '::' . $trimmed;
 
