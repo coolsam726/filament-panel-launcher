@@ -15,9 +15,15 @@ class Launcher extends Component
     public function render(): View
     {
         $launcher = $this->resolveLauncher();
+        $panels = $launcher->panels();
+
+        // Switching only makes sense with two or more reachable panels.
+        if ($panels->count() < 2) {
+            return view('panel-launcher::livewire.launcher-hidden');
+        }
 
         return view('panel-launcher::livewire.launcher', [
-            'panels' => $launcher->panels(),
+            'panels' => $panels,
             'background' => $launcher->getBackgroundUrl(),
             'darkBackground' => $launcher->getDarkBackgroundUrl(),
             'waffleSvg' => $this->waffleSvg(),
