@@ -242,7 +242,7 @@ Please see [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Security
 
-If you discover a security vulnerability, please email the maintainer privately instead of opening a public issue.
+Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
 ## License
 
