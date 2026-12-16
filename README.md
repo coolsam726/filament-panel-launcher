@@ -33,6 +33,8 @@ Odoo-style **Applications** launcher for multi-panel [Filament](https://filament
 
 When an app has many Filament panels (Admin, CRM, HR, …), users need a fast way to jump between them. **Panel Launcher** mounts a waffle button on `TOPBAR_START`, then opens an Odoo-style applications grid **under the Filament topbar** (sidebar + main replaced while open). Escape or the waffle closes it.
 
+The waffle is shown only when the signed-in user can reach **two or more** panels (after `canAccessPanel`, excludes, and `->launcher()->hidden()`). With a single accessible panel, nothing is rendered.
+
 | Light | Dark |
 |-------|------|
 | ![Launcher open (light)](./docs/images/launcher-open-light.jpg) | ![Launcher open (dark)](./docs/images/launcher-open-dark.jpg) |
@@ -44,6 +46,7 @@ When an app has many Filament panels (Admin, CRM, HR, …), users need a fast wa
 ## Features
 
 - **Auto-register** on every panel via `Panel::configureUsing` (opt out per panel or globally)
+- **Hidden automatically** when fewer than two panels are accessible for the current user
 - Per-panel tile metadata with `->launcher()` (icon, accent, label, sort, hidden)
 - Global overrides via `PanelLauncher::configureUsing()` / config maps
 - Heroicon, image, HTML, and default multi-color SVG icons

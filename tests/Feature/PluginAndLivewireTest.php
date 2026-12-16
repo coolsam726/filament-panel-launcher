@@ -48,7 +48,8 @@ final class PluginAndLivewireTest extends TestCase
 
         Livewire::test(Launcher::class)
             ->assertOk()
-            ->assertSee('fi-panel-launcher', false);
+            ->assertSee('fi-panel-launcher-waffle', false)
+            ->assertDontSee('fi-panel-launcher-hidden', false);
 
         // Panel without id() never runs configureUsing auto-register — no plugin.
         $bare = Panel::make();
@@ -58,6 +59,18 @@ final class PluginAndLivewireTest extends TestCase
         $method->setAccessible(true);
         $resolved = $method->invoke(new Launcher);
         $this->assertInstanceOf(PanelLauncher::class, $resolved);
+    }
+
+    public function test_livewire_launcher_hides_when_fewer_than_two_panels_are_accessible(): void
+    {
+        $user = $this->actingAsPanelUser();
+        $user->allowedPanels = ['admin'];
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(Launcher::class)
+            ->assertOk()
+            ->assertSee('fi-panel-launcher-hidden', false)
+            ->assertDontSee('fi-panel-launcher-waffle', false);
     }
 
     public function test_waffle_svg_missing_file_returns_empty_string(): void
